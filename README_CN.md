@@ -1,4 +1,4 @@
-# inkohome
+# blogholder
 
 个人网站：Cloudflare Worker 驱动，内容放 GitHub 私有仓库；核心只用标准 fetch API，可无缝迁到 Bun/Node。
 

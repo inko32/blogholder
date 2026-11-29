@@ -1,4 +1,4 @@
-# inkohome
+# blogholder
 
 Personal website: powered by a Cloudflare Worker, with content stored in a private GitHub repo. The core uses only the standard fetch API, so it migrates seamlessly to Bun/Node.
 
