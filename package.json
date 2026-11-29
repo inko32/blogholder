@@ -1,0 +1,15 @@
+{
+  "name": "inkohome",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "bun": "bun run bun.js",
+    "node": "node node.js",
+    "test": "node test/smoke.js"
+  },
+  "devDependencies": {
+    "wrangler": "^4"
+  }
+}

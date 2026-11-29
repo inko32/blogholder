@@ -1,0 +1,5 @@
+body { max-width: 42rem; margin: 2rem auto; padding: 0 1rem; font: 16px/1.7 system-ui, sans-serif; }
+nav a { color: inherit; }
+pre { background: #f4f4f4; padding: 1em; overflow-x: auto; }
+.posts { padding-left: 0; list-style: none; }
+.posts time { color: #888; font-size: .9em; margin-right: .5em; }
