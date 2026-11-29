@@ -1,4 +1,4 @@
-// 冒烟测试：node test/smoke.js（或 bun test/smoke.js）。用 fsSource + 示例 web_root，无需网络。
+// Smoke test: node test/smoke.js (or bun test/smoke.js). Uses fsSource + sample web_root, no network needed.
 import { createApp } from '../src/app.js';
 import { fsSource } from '../src/source-fs.js';
 
@@ -11,25 +11,25 @@ const get = async (p) => {
 };
 
 const checks = [
-  ['/', 200, '你好'],                 // 首页 = blog/home.md + home 模板
-  ['/', 200, '<style'],               // flatten 把 css 内联了
-  ['/blog/', 200, 'hello-world'],     // 博客列表
-  ['/blog/', 200, '<style'],          // 博客模板也被 flatten
+  ['/', 200, 'Hello'],                // home page = blog/home.md + home template
+  ['/', 200, '<style'],               // flatten inlined the css
+  ['/blog/', 200, 'hello-world'],     // blog list
+  ['/blog/', 200, '<style'],          // blog template also flattened
   ['/blog/hello-world', 200, '<h1>Hello World</h1>'],
-  ['/blog/home', 404],                // 隐藏页不可直接访问
-  ['/qsl/', 200, 'QSL 卡片查询'],
-  ['/qsl/bg6aaa', 200, 'BG6AAA'],     // 大小写不敏感
-  ['/qsl/NOCALL', 404],               // 命中 qsl/404.html
-  ['/assets/blog.css', 200, 'body'],  // 静态透传
-  ['/index', 301],                    // 服务端“转发到 home”
+  ['/blog/home', 404],                // hidden page not directly accessible
+  ['/qsl/', 200, 'QSL Card Lookup'],
+  ['/qsl/bg6aaa', 200, 'BG6AAA'],     // case-insensitive
+  ['/qsl/NOCALL', 404],               // hits qsl/404.html
+  ['/assets/blog.css', 200, 'body'],  // static passthrough
+  ['/index', 301],                    // server-side "redirect to home"
 ];
 
 let fail = 0;
 for (const [p, status, inc] of checks) {
   const { s, b } = await get(p);
   const ok = s === status && (inc === undefined || b.includes(inc));
-  if (!ok) { fail++; console.log(`FAIL ${p} -> ${s}, 应含 ${inc}`); }
+  if (!ok) { fail++; console.log(`FAIL ${p} -> ${s}, expected ${inc}`); }
   else console.log(`ok   ${p} -> ${s}`);
 }
-console.log(fail ? `\n${fail} 项失败` : '\n全部通过');
+console.log(fail ? `\n${fail} failed` : '\nall passed');
 process.exit(fail ? 1 : 0);

@@ -2,7 +2,7 @@
 
 Personal website: powered by a Cloudflare Worker, with content stored in a private GitHub repo. The core uses only the standard fetch API, so it migrates seamlessly to Bun/Node.
 
-[中文文档](README_CN.md)
+[Chinese](README_CN.md)
 
 ## Structure
 

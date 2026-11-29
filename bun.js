@@ -1,5 +1,6 @@
-// Bun 入口 —— `bun run bun.js`（default export 带 fetch/port，Bun 自动起服务）。
-// 设了 WEB_ROOT 就读本地目录，否则沿用 GH_* 读 GitHub 私有仓库；逻辑全在 src/app.js。
+// Bun entry — `bun run bun.js` (default export with fetch/port; Bun starts a server automatically).
+// Set WEB_ROOT to serve a local directory, otherwise uses GH_* to read the GitHub private repo.
+// All logic lives in src/app.js.
 import { createApp } from './src/app.js';
 import { githubSource } from './src/source-github.js';
 import { fsSource } from './src/source-fs.js';

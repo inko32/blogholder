@@ -1,4 +1,4 @@
-// 极简 Markdown -> HTML + frontmatter 解析（够用即可；不够时可整体换成 marked 等库）
+// Minimal Markdown -> HTML + frontmatter parser (swap for marked etc. if needed)
 import { esc } from './util.js';
 
 export function parseDoc(src) {
@@ -30,28 +30,28 @@ export function md(src) {
   while (i < lines.length) {
     const line = lines[i];
     if (!line.trim()) { i++; continue; }
-    if ((m = line.match(/^```(\w*)\s*$/))) {                    // 代码块
-      const buf = []; i++;
+    if ((m = line.match(/^```(\w*)\s*$/))) {
+      const buf = []; i++; // code block
       while (i < lines.length && !/^```\s*$/.test(lines[i])) buf.push(lines[i++]);
       i++;
       out.push(`<pre><code class="lang-${m[1]}">${esc(buf.join('\n'))}</code></pre>`);
-    } else if ((m = line.match(/^(#{1,6})\s+(.*)$/))) {         // 标题
+    } else if ((m = line.match(/^(#{1,6})\s+(.*)$/))) {         // heading
       out.push(`<h${m[1].length}>${inline(m[2])}</h${m[1].length}>`); i++;
-    } else if (/^\s*(-{3,}|\*{3,})\s*$/.test(line)) {           // 分割线
+    } else if (/^\s*(-{3,}|\*{3,})\s*$/.test(line)) {           // hr
       out.push('<hr>'); i++;
-    } else if (/^>\s?/.test(line)) {                            // 引用（递归）
+    } else if (/^>\s?/.test(line)) {                            // quote (recursive)
       const buf = [];
       while (i < lines.length && (m = lines[i].match(/^>\s?(.*)$/))) { buf.push(m[1]); i++; }
       out.push(`<blockquote>${md(buf.join('\n'))}</blockquote>`);
-    } else if (/^\s*[-*+]\s+/.test(line)) {                     // 无序列表
+    } else if (/^\s*[-*+]\s+/.test(line)) {                     // unordered list
       const buf = [];
       while (i < lines.length && (m = lines[i].match(/^\s*[-*+]\s+(.*)$/))) { buf.push(`<li>${inline(m[1])}</li>`); i++; }
       out.push(`<ul>${buf.join('')}</ul>`);
-    } else if (/^\s*\d+[.)]\s+/.test(line)) {                   // 有序列表
+    } else if (/^\s*\d+[.)]\s+/.test(line)) {                   // ordered list
       const buf = [];
       while (i < lines.length && (m = lines[i].match(/^\s*\d+[.)]\s+(.*)$/))) { buf.push(`<li>${inline(m[1])}</li>`); i++; }
       out.push(`<ol>${buf.join('')}</ol>`);
-    } else {                                                    // 段落
+    } else {                                                    // paragraph
       const buf = [line]; i++;
       while (i < lines.length && lines[i].trim() &&
              !/^(#{1,6}\s|```|>\s?|\s*[-*+]\s|\s*\d+[.)]\s|\s*(-{3,}|\*{3,})\s*$)/.test(lines[i]))

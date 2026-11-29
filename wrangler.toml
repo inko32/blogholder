@@ -6,8 +6,8 @@ compatibility_date = "2026-09-01"
 GH_OWNER = "githubuser"
 GH_REPO = "privaterepo"
 GH_BRANCH = "web_root"
-# GH_PREFIX = ""        # web_root 若是仓库里的子目录，填目录名
+# GH_PREFIX = ""        # set to the directory name if web_root is a subdirectory of the repo
 SITE_NAME = "example.com"
 
-# 私密值用 secret，不要写在这里：
-#   npx wrangler secret put GH_TOKEN   # GitHub fine-grained PAT，只要 Contents: read 权限
+# Secrets go in `wrangler secret`, never here:
+#   npx wrangler secret put GH_TOKEN   # GitHub fine-grained PAT, Contents: read only

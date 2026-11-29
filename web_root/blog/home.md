@@ -1,16 +1,17 @@
 ---
-title: 首页
+title: Home
 date: 2026-09-01
 ---
-# 你好
+# Hello
 
-这是首页内容：来自 `blog/home.md`，但套用的是 **home 模板**（与博客不同的 css/布局），
-并且不会出现在 `/blog/` 的列表里，`/blog/home` 也直接 404。
+This is the home page: content from `blog/home.md`, rendered with the **home template**
+(different css/layout from the blog). It's hidden from the `/blog/` list,
+and `/blog/home` returns 404.
 
-- 支持 **粗体**、*斜体*、`行内代码`
-- [链接示例](/blog/)
+- Supports **bold**, *italic*, `inline code`
+- [Link example](/blog/)
 
 ```js
-// 代码块示例
+// code block example
 console.log('hello inkohome');
 ```

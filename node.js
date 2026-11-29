@@ -1,4 +1,4 @@
-// Node.js 入口（可选）—— `node node.js`。直接复用 bun.js 的配置与 app。
+// Node.js entry (optional) — `node node.js`. Reuses bun.js's config and app.
 import { createServer } from 'node:http';
 import server from './bun.js';
 

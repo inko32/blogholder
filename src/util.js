@@ -1,4 +1,4 @@
-// 通用小工具：运行时无关
+// Small utilities: runtime-agnostic
 export const esc = (s) =>
   s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 

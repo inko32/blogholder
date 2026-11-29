@@ -1,4 +1,4 @@
 ---
-title: 博客
+title: Blog
 ---
-这里可以放一段固定介绍，下面会自动追加文章列表（按 frontmatter 的 date 倒序）：
+A fixed intro goes here; the post list (sorted by frontmatter `date`, newest first) is appended below:

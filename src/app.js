@@ -1,8 +1,8 @@
-// 核心 app：路由 + 处理器。只用标准 fetch API（Request/Response），Worker/Bun/Node 通用。
-// 可扩展点：
-//   - 加页面：往 routes 数组加一行
-//   - 换主题：createApp({ templates: {...} }) 覆盖默认模板
-//   - 换存储：createApp({ source: 你的Source })（实现 get/list 接口即可）
+// Core app: routing + handlers. Only standard fetch API (Request/Response); Worker/Bun/Node agnostic.
+// Extension points:
+//   - add pages: append a row to the routes array
+//   - restyle: createApp({ templates: {...} }) overrides the default templates
+//   - swap storage: createApp({ source: yourSource }) (just implement get/list)
 import { md, parseDoc } from './markdown.js';
 import { flattenResource } from './flatten.js';
 import { templates as defaultTemplates } from './templates.js';
@@ -16,9 +16,9 @@ const html = (body, init = {}) =>
 export function createApp({ source, site = { name: 'example.com' }, templates = {} }) {
   const T = { ...defaultTemplates, ...templates };
   const flatten = (res) => flattenResource(res, (p) => source.get(p));
-  const hidden = new Set(['home', 'index']); // 在博客中隐藏（不出现在列表、/blog/:slug 直接 404）
+  const hidden = new Set(['home', 'index']); // hidden from the blog (not listed; /blog/:slug 404s)
 
-  // ---- 处理器：都返回 Response 或 null（null 则继续匹配下一条路由）----
+  // ---- Handlers: each returns a Response or null (null = keep matching routes) ----
   const mdPage = async (file, tpl) => {
     const f = await source.get(file);
     if (!f) return null;
@@ -54,10 +54,10 @@ export function createApp({ source, site = { name: 'example.com' }, templates = 
   const redirect = (to) => () =>
     new Response(null, { status: 301, headers: { location: to } });
 
-  // ---- 路由表（按顺序匹配；':name' 捕获一个路径段；'/blog' 与 '/blog/' 等价）----
+  // ---- Route table (matched in order; ':name' captures one segment; '/blog' == '/blog/') ----
   const routes = [
-    ['/', () => mdPage('/blog/home.md', 'home')],  // 首页复用博客 home.md，换 home 模板
-    ['/index', redirect('/')],                      // “index 转发到 home”在服务端处理
+    ['/', () => mdPage('/blog/home.md', 'home')],  // home page reuses blog home.md with the home template
+    ['/index', redirect('/')],                      // "index redirects to home" handled server-side
     ['/index.html', redirect('/')],
     ['/blog/', blogIndex],
     ['/blog/:slug', ({ slug }) =>
@@ -93,7 +93,7 @@ export function createApp({ source, site = { name: 'example.com' }, templates = 
           const res = await handler(params, req);
           if (res) return flatten(res);
         }
-        if (/\.\w{1,10}$/.test(pathname)) { // 带扩展名的路径：静态文件透传（/assets/*、favicon…）
+        if (/\.\w{1,10}$/.test(pathname)) { // paths with extensions: static passthrough (/assets/*, favicon...)
           const f = await source.get(pathname);
           if (f) return new Response(f.body, { headers: { 'content-type': f.type } });
         }

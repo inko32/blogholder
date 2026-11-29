@@ -1,8 +1,8 @@
-// Cloudflare Worker 入口 —— 只做配置组装，逻辑全在 src/app.js
+// Cloudflare Worker entry — only wires up config; all logic lives in src/app.js
 import { createApp } from './src/app.js';
 import { githubSource } from './src/source-github.js';
 
-let app; // isolate 内复用（保留 githubSource 的 tree 缓存）
+let app; // reused within the isolate (keeps githubSource's tree cache)
 export default {
   fetch(request, env) {
     app ??= createApp({

@@ -1,5 +1,5 @@
-// flattenResource：把 HTML 中引用的同源 css/js 取回来内联进文档。
-// 纯字符串处理 + 标准 Response，Worker/Bun/Node 通用。
+// flattenResource: fetches same-origin css/js referenced by HTML and inlines them.
+// Pure string processing + standard Response; works on Worker/Bun/Node.
 const attr = (tag, name) =>
   tag.match(new RegExp(`${name}\\s*=\\s*["']([^"']+)["']`, 'i'))?.[1];
 
@@ -27,7 +27,7 @@ export async function flattenResource(res, fetchAsset) {
   html = await replaceAsync(html, /<script\b[^>]*>\s*<\/script>/gi, async (tag) => {
     const src = attr(tag, 'src');
     const f = src?.startsWith('/') && await fetchAsset(src);
-    // 保留 defer 等其它属性，只去掉 src
+    // keep other attrs (e.g. defer), only strip src
     return f ? tag.replace(/\s*src\s*=\s*["'][^"']*["']/i, '') + `\n${f.body}\n</script>` : tag;
   });
 

@@ -1,8 +1,8 @@
-// 模板 = 普通函数：({ site, title, content, meta }) => HTML 字符串。
-// 换主题：createApp({ templates: { blog: myTpl, home: myTpl2 } }) 覆盖任意一个即可。
-// css/js 写相对本站的绝对路径，flattenResource 会把它们内联进 HTML。
+// Templates = plain functions: ({ site, title, content, meta }) => HTML string.
+// To restyle: override any of them via createApp({ templates: { blog: myTpl, home: myTpl2 } }).
+// css/js use site-absolute paths; flattenResource inlines them into the HTML.
 const head = (title) => `<!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8">
+<html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${title}</title>`;
 
@@ -18,5 +18,5 @@ export const templates = {
 
   notFound: ({ site }) => `${head(`404 · ${site.name}`)}
 <link rel="stylesheet" href="/assets/blog.css"></head>
-<body><main><h1>404</h1><p><a href="/">回首页</a></p></main></body></html>`,
+<body><main><h1>404</h1><p><a href="/">Home</a></p></main></body></html>`,
 };
