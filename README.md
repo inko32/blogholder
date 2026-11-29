@@ -1,71 +1,73 @@
 # inkohome
 
-个人网站：Cloudflare Worker 驱动，内容放 GitHub 私有仓库；核心只用标准 fetch API，可无缝迁到 Bun/Node。
+Personal website: powered by a Cloudflare Worker, with content stored in a private GitHub repo. The core uses only the standard fetch API, so it migrates seamlessly to Bun/Node.
 
-## 结构
+[中文文档](README_CN.md)
+
+## Structure
 
 ```
-worker.js     Cloudflare 入口（只做配置组装）
-bun.js        Bun 入口（`bun run bun.js`，自动起服务）
-node.js       Node 入口（可选，复用 bun.js 的配置）
+worker.js     Cloudflare entry (only wires up config)
+bun.js        Bun entry (`bun run bun.js`, starts a server automatically)
+node.js       Node entry (optional, reuses bun.js config)
 src/
-  app.js          路由 + 处理器（核心，运行时无关）
-  markdown.js     极简 Markdown + frontmatter（不够用可整体换成 marked）
-  templates.js    模板 = 普通函数，可被 createApp({templates}) 覆盖
-  flatten.js      flattenResource：把 HTML 引用的同源 css/js 内联
-  source-github.js  内容源：GitHub 私有仓库（branch=web_root）
-  source-fs.js      内容源：本地目录（Bun/Node 用，不进 Worker bundle）
-web_root/     示例内容（本地跑就用它）
-test/smoke.js 冒烟测试：`node test/smoke.js`
+  app.js          Routing + handlers (the core, runtime-agnostic)
+  markdown.js     Minimal Markdown + frontmatter (swap for marked if needed)
+  templates.js    Templates = plain functions, overridable via createApp({templates})
+  flatten.js      flattenResource: inlines same-origin css/js referenced by HTML
+  source-github.js  Content source: GitHub private repo (branch=web_root)
+  source-fs.js      Content source: local directory (for Bun/Node, not in Worker bundle)
+web_root/     Sample content (used when running locally)
+test/smoke.js Smoke test: `node test/smoke.js`
 ```
 
-## 解耦关键：内容源接口
+## Decoupling key: the content source interface
 
 ```js
-source.get(path)  // -> { body, type } | null   大小写不敏感，path 以 / 开头
-source.list(dir)  // -> [web 路径...]           一层内
+source.get(path)  // -> { body, type } | null   case-insensitive, path starts with /
+source.list(dir)  // -> [web paths...]           one level deep
 ```
 
-任何存储（R2 / KV / D1 / 数据库…）实现这两个方法即可接入，`createApp({ source })` 传入。
+Any storage (R2 / KV / D1 / database…) can be plugged in by implementing these two methods; pass it via `createApp({ source })`.
 
-## 部署到 Cloudflare Worker
+## Deploy to Cloudflare Worker
 
 ```bash
 npm i
-# 编辑 wrangler.toml：GH_OWNER / GH_REPO / SITE_NAME
-npx wrangler secret put GH_TOKEN   # fine-grained PAT，只要 Contents:read
+# Edit wrangler.toml: GH_OWNER / GH_REPO / SITE_NAME
+npx wrangler secret put GH_TOKEN   # fine-grained PAT, Contents:read only
 npm run deploy
 ```
 
-本地调试 Worker：`npm run dev`（token 放 `.dev.vars`，已 gitignore）。
+Local Worker debugging: `npm run dev` (put the token in `.dev.vars`, already gitignored).
 
-## 迁移到 Bun（或 Node）
+## Migrate to Bun (or Node)
 
 ```bash
-WEB_ROOT=./web_root bun run bun.js   # 读本地目录
-bun run bun.js                       # 或不设 WEB_ROOT，沿用 GH_* 读 GitHub
-node node.js                         # Node 也行
+WEB_ROOT=./web_root bun run bun.js   # serve from local directory
+bun run bun.js                       # or omit WEB_ROOT to read from GitHub via GH_*
+node node.js                         # Node works too
 ```
 
-零改动：核心只依赖标准 `fetch`/`Request`/`Response`。
+Zero changes needed: the core depends only on standard `fetch`/`Request`/`Response`.
 
-## 站点规则
+## Site rules
 
-| 路径 | 行为 |
+| Path | Behavior |
 | --- | --- |
-| `/` | `blog/home.md` + **home 模板**（复用博客渲染，css/布局不同） |
-| `/blog/` | `blog/index.md` + 自动文章列表（frontmatter `date` 倒序；`home`/`index` 隐藏） |
-| `/blog/:slug` | `blog/:slug.md` + blog 模板；`home`/`index` 直接 404 |
+| `/` | `blog/home.md` + **home template** (reuses blog rendering, different css/layout) |
+| `/blog/` | `blog/index.md` + auto post list (sorted by frontmatter `date` desc; `home`/`index` hidden) |
+| `/blog/:slug` | `blog/:slug.md` + blog template; `home`/`index` return 404 |
 | `/qsl/` | `qsl/index.html` |
-| `/qsl/:呼号` | `qsl/:呼号.html`，**大小写不敏感**；找不到回 `qsl/404.html` + 404 |
-| `/index`、`/index.html` | 301 到 `/`（“转发到 home”在服务端完成） |
+| `/qsl/:callsign` | `qsl/:callsign.html`, **case-insensitive**; falls back to `qsl/404.html` + 404 |
+| `/index`, `/index.html` | 301 to `/` ("redirect to home" done server-side) |
 | `/xxx` | `web_root/xxx.html` |
-| 带扩展名的路径 | 静态透传（`/assets/*`、favicon…），按扩展名给 Content-Type |
+| Paths with extensions | Static passthrough (`/assets/*`, favicon…), Content-Type by extension |
 
-所有 HTML 响应都会经过 `flattenResource`：同源 `<link rel=stylesheet>` / `<script src>` 会被内联。未写死任何缓存头；要缓存就在对应 handler 加 `cache-control`。
+All HTML responses go through `flattenResource`: same-origin `<link rel=stylesheet>` / `<script src>` are inlined. No cache headers are hardcoded; add `cache-control` in the handler if needed.
 
-## 注意
+## Notes
 
-- GitHub git tree 索引在单 isolate/进程内缓存 60s（`source-github.js` 顶部 `TTL`），新 push 的内容最多 60s 生效
-- contents API 单文件上限 1MB；大文件（图片/卡片扫描件）建议放 R2/对象存储，在 html 里直接引用外链
-- QSL 大小写不敏感由 tree 索引（GitHub）/ 目录回退匹配（fs）实现，两种源行为一致
+- The GitHub git tree index is cached for 60s per isolate/process (`TTL` at top of `source-github.js`); newly pushed content takes up to 60s to go live
+- The contents API has a 1MB per-file limit; put large files (images/card scans) in R2/object storage and reference them by URL in html
+- QSL case-insensitivity is implemented via the tree index (GitHub) / directory fallback matching (fs); both sources behave identically
